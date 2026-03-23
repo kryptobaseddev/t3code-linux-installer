@@ -1,0 +1,30 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Package installer bundle
+        run: |
+          set -euo pipefail
+          mkdir -p dist/package
+          cp -R README.md install-t3-code-linux.sh assets dist/package/
+          tar -czf "dist/t3-code-linux-installer-${GITHUB_REF_NAME}.tar.gz" -C dist/package .
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/t3-code-linux-installer-*.tar.gz
+          generate_release_notes: true
